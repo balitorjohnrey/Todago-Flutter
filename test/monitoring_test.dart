@@ -196,6 +196,59 @@ void main() {
             }));
   });
 
+  testWidgets('admin can scroll, expand destinations and revisit Analytics',
+      (tester) async {
+    final previousMaps = GoogleMapsFlutterPlatform.instance;
+    GoogleMapsFlutterPlatform.instance = _TestMaps();
+    addTearDown(() => GoogleMapsFlutterPlatform.instance = previousMaps);
+    await http.runWithClient(() async {
+      await _open(tester, const AdminDashboardScreen(),
+          size: const Size(400, 820));
+      await _tap(tester, 'Analytics');
+      final list = find.byType(Scrollable).first;
+      final destinations = find.text('View all destinations');
+      await tester.scrollUntilVisible(destinations.hitTestable(), 220,
+          scrollable: list);
+      await tester.pumpAndSettle();
+      await tester.tap(destinations.hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, 'Market'), findsOneWidget);
+      await _tap(tester, 'Reports');
+      await _tap(tester, 'Analytics');
+      await tester.scrollUntilVisible(destinations.hitTestable(), 220,
+          scrollable: list);
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(ListTile, 'Market'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+        () => MockClient((request) async {
+              if (request.url.path.endsWith('/monitoring/drivers')) {
+                return _response({'drivers': List.filled(10, _driver)});
+              }
+              if (request.url.path.endsWith('/analytics/peak-hours')) {
+                return _response({
+                  'hours': [
+                    {'hour_of_day': 9, 'completed_trips': 2}
+                  ]
+                });
+              }
+              if (request.url.path.endsWith('/analytics/destinations')) {
+                return _response({
+                  'destinations': [
+                    {
+                      'destination_id': 'market',
+                      'destination': 'Market',
+                      'completed_trips': 2,
+                      'destination_lat': 7.31,
+                      'destination_lng': 125.67,
+                    }
+                  ]
+                });
+              }
+              return _fallback(request);
+            }));
+  });
+
   testWidgets(
       'operator dashboard uses its own authenticated performance endpoint',
       (tester) async {
@@ -413,15 +466,15 @@ void main() {
       await tester.pump(const Duration(seconds: 15));
       await tester.pumpAndSettle();
       expect(find.text('1 GPS alert'), findsOneWidget);
-      expect(find.text('Location: 7.31, 125.67'), findsOneWidget);
+      expect(find.text('Location: 7.456748, 125.795412'), findsOneWidget);
       expect(find.textContaining('GPS alert: Driver One'), findsOneWidget);
       await _tap(tester, 'View location and GPS log');
       expect(find.byType(GpsActivityScreen), findsOneWidget);
       final map = tester.widget<GoogleMap>(find.byType(GoogleMap));
-      expect(map.markers.single.position, const LatLng(7.31, 125.67));
-      expect(find.widgetWithText(SelectableText, '7.310000, 125.670000'),
+      expect(map.markers.single.position, const LatLng(7.456748, 125.795412));
+      expect(find.widgetWithText(SelectableText, '7.456748, 125.795412'),
           findsOneWidget);
-      expect(find.textContaining('Outside designated route'), findsOneWidget);
+      expect(find.text('Outside service area'), findsWidgets);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
@@ -433,16 +486,16 @@ void main() {
                     if (reportRequests > 1)
                       {
                         'issue_id': 'gps-1',
-                        'report_type': 'driver_route_deviation',
+                        'report_type': 'driver_outside_service_area',
                         'reporter_role': 'system',
-                        'title': 'Driver outside designated route',
+                        'title': 'Driver outside service area',
                         'subject_name': 'Driver One',
                         'subject_id': 'driver-1',
                         'trip_id': 'trip-1',
                         'priority': 'high',
                         'metadata': {
-                          'lat': 7.31,
-                          'lng': 125.67,
+                          'lat': 7.456748,
+                          'lng': 125.795412,
                           'observed_at': '2026-11-11T01:00:00Z'
                         },
                       }
@@ -458,11 +511,9 @@ void main() {
                     {
                       'location_id': 'gps-location',
                       'driver_name': 'Driver One',
-                      'latitude': 7.31,
-                      'longitude': 125.67,
-                      'route_deviation': true,
-                      'within_service_area': true,
-                      'route_distance_m': 1100,
+                      'latitude': 7.456748,
+                      'longitude': 125.795412,
+                      'within_service_area': false,
                       'observed_at': '2026-11-11T01:00:00Z'
                     }
                   ],

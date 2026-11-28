@@ -122,9 +122,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     } finally { _refreshingMonitoring = false; }
   }
 
-  bool _isGpsAlert(Map<String, dynamic> report) => report['reporter_role'] == 'system' && const [
-    'driver_outside_service_area', 'driver_route_deviation',
-  ].contains(report['report_type']);
+  bool _isGpsAlert(Map<String, dynamic> report) =>
+      report['reporter_role'] == 'system' &&
+      report['report_type'] == 'driver_outside_service_area';
 
   Map<String, dynamic> _reportMetadata(Map<String, dynamic> report) {
     final metadata = report['metadata'];
@@ -158,7 +158,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         'driver_name': report['subject_name'],
         'trip_id': report['trip_id'],
         if (report['report_type'] == 'driver_outside_service_area') 'within_service_area': false,
-        if (report['report_type'] == 'driver_route_deviation') 'route_deviation': true,
       },
     )));
   }
@@ -466,7 +465,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         children: [
           if (_reports.any(_isGpsAlert)) ...[
             _monitoringLink('${_reports.where(_isGpsAlert).length} GPS alert${_reports.where(_isGpsAlert).length == 1 ? '' : 's'}',
-                'Route or service-area alerts need review.', Icons.warning_amber_rounded,
+                'Driver locations outside Panabo City and Carmen.', Icons.warning_amber_rounded,
                 () => setState(() => _selectedSection = 0)),
             const SizedBox(height: 12),
           ],

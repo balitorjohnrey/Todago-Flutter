@@ -489,7 +489,7 @@ class _GpsActivityScreenState extends State<GpsActivityScreen> {
       child: ListTile(
         onTap: () => _openDetails(tileContext, row),
         leading: Icon(
-          outside || row['route_deviation'] == true
+          outside
               ? Icons.warning_amber_rounded
               : Icons.location_on_outlined,
           color: outside ? _warning : null,

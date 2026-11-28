@@ -358,6 +358,7 @@ class _DestinationPerformanceMapState extends State<DestinationPerformanceMap> {
         Material(
             type: MaterialType.transparency,
             child: ExpansionTile(
+                key: const PageStorageKey('destination-performance-list'),
                 tilePadding: EdgeInsets.zero,
                 title: const Text('View all destinations',
                     style: TextStyle(

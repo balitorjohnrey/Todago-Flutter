@@ -335,8 +335,10 @@ void main() {
     );
   });
 
-  testWidgets('admin sections are separate and analytics renders both charts',
+  testWidgets(
+      'admin sections are separate and analytics renders ride trends and destinations',
       (tester) async {
+    _installTestMaps();
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -358,12 +360,13 @@ void main() {
       await tester.tap(find.text('Analytics'));
       await tester.pumpAndSettle();
       expect(find.byType(TripAnalyticsChart), findsWidgets);
-      expect(find.text('Requests by hour'), findsOneWidget);
+      expect(find.text('Rides by hour'), findsOneWidget);
       expect(requestedHourLimit, '24');
-      await tester.scrollUntilVisible(find.text('Trips by route'), 250,
+      await tester.scrollUntilVisible(find.text('View all destinations'), 250,
           scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      expect(find.text('Trips by route'), findsOneWidget);
+      expect(
+          find.text('4 completed rides · 1 destination area'), findsOneWidget);
       expect(find.text('Fare Regulation'), findsNothing);
       await tester.tap(find.text('Applications'));
       await tester.pumpAndSettle();
@@ -397,14 +400,14 @@ void main() {
                           'cancelled_trips': 2,
                         }
                       ],
-                    if (path.endsWith('/routes'))
-                      'routes': [
+                    if (path.endsWith('/destinations'))
+                      'destinations': [
                         {
-                          'route_from': 'Terminal',
-                          'route_to': 'College',
-                          'total_trips': 5,
+                          'destination_id': 'college',
+                          'destination': 'College',
+                          'destination_lat': 7.3143,
+                          'destination_lng': 125.6702,
                           'completed_trips': 4,
-                          'cancelled_trips': 1,
                         }
                       ],
                   }),
